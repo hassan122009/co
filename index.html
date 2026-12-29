@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ركن الشتا</title>
+<meta name="claude:search" content="مؤقّت بومودورو بأجواء الشتاء والكريسماس بيملى الشاشة وقت التركيز. فيه ثلاثة قوالب: مدفأة بإكليل أنوار، وليلة شفق بقمر بيكتمل، وصباح تلج بتعدّي فيه الشمس السما. A calm winter Christmas Pomodoro focus timer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Jost:wght@300&family=Outfit:wght@200&family=Reem+Kufi:wght@500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-scene="fire">
+
+<div id="stage" aria-hidden="true">
+  <canvas id="art" class="layer"></canvas>
+  <canvas id="pane" hidden></canvas>
+  <canvas id="fire" hidden></canvas>
+  <canvas id="frontfx" class="layer" hidden></canvas>
+</div>
+
+<header id="topbar" class="chrome">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.6 3.8 12 6l2.4-2.2M9.6 20.2 12 18l2.4 2.2M3.6 10.5l3-.9-.7-3.1M20.4 13.5l-3 .9.7 3.1M3.6 13.5l3 .9-.7 3.1M20.4 10.5l-3-.9.7-3.1"/></svg>
+    <span>ركن الشتا</span>
+  </div>
+
+  <div class="seg modes" role="group" aria-label="نوع الجلسة">
+    <button type="button" data-mode="focus">تركيز</button>
+    <button type="button" data-mode="short">راحة قصيرة</button>
+    <button type="button" data-mode="long">راحة طويلة</button>
+  </div>
+
+  <div class="tools">
+    <div class="seg scenes" role="group" aria-label="القالب">
+      <button type="button" data-pick="fire" title="سهرة المدفأة (1)" aria-label="قالب المدفأة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.6 3.2 5.8 5.6 5.8 11a5.8 5.8 0 0 1-11.6 0c0-2.4 1.200-3.900 2.400-5 .2 1.500.9 2.400 1.900 2.800C10 8.500 10.600 5.400 12 3z"/></svg><span>المدفأة</span></button>
+      <button type="button" data-pick="aurora" title="ليلة الشفق (2)" aria-label="قالب الشفق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 14.800A8 8 0 0 1 9.200 4.500a8 8 0 1 0 10.300 10.300z"/></svg><span>الشفق</span></button>
+      <button type="button" data-pick="morning" title="صباح التلج (3)" aria-label="قالب الصباح"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M5.300 18.700l1.600-1.600M17.100 6.900l1.600-1.600"/></svg><span>الصباح</span></button>
+    </div>
+    <button type="button" class="icon" id="btnSound" title="صوت الأجواء (M)" aria-label="صوت الأجواء"></button>
+    <button type="button" class="icon" id="btnSettings" title="الإعدادات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.200"/><circle cx="10" cy="17" r="2.200"/></svg></button>
+    <button type="button" class="icon" id="btnFull" title="ملء الشاشة (F)" aria-label="ملء الشاشة"></button>
+  </div>
+</header>
+
+<main id="timer">
+  <div class="clock">
+    <button type="button" id="time" title="اضغط واكتب الوقت (E)"></button>
+    <input id="timeInput" type="text" inputmode="numeric" enterkeyhint="done" maxlength="6" autocomplete="off" aria-label="المدة بالدقايق" hidden>
+  </div>
+  <div id="label">وقت التركيز</div>
+  <button type="button" id="btnEdit" class="chrome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19zM14.500 6.500l3 3"/></svg>غيّر الوقت</button>
+</main>
+
+<footer id="footer">
+  <input id="task" type="text" maxlength="60" autocomplete="off" placeholder="هتركّز على إيه دلوقتي؟" aria-label="مهمة الجلسة">
+  <div class="row chrome">
+    <button type="button" class="icon" id="btnReset" title="إعادة (R)" aria-label="إعادة الجلسة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 12a7.500 7.500 0 1 0 2.200-5.300L4.500 8.900M4.500 4.200v4.700h4.700"/></svg></button>
+    <button type="button" class="go" id="btnStart">ابدأ</button>
+    <button type="button" class="icon" id="btnSkip" title="تخطّي (S)" aria-label="تخطّي"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.500 6.200c0-1-1.100-1.600-1.900-1L7 10.800c-.800.600-.800 1.800 0 2.400l7.600 5.600c.8.600 1.900 0 1.900-1z"/><rect x="3.500" y="5" width="2.200" height="14" rx="1"/></svg></button>
+  </div>
+  <div id="rounds" class="chrome"></div>
+</footer>
+
+<div class="backdrop" id="backdrop"></div>
+<aside id="sheet" aria-label="الإعدادات">
+  <header>
+    <h2>الإعدادات</h2>
+    <button type="button" class="icon" id="btnClose" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </header>
+
+  <h3>المدة بالدقايق (اكتب الرقم اللي تحبه)</h3>
+  <div class="field"><span>التركيز</span><div class="stepper" data-step="focus"><button type="button" data-d="-5" aria-label="أقل">−</button><input type="text" inputmode="numeric" enterkeyhint="done" maxlength="6" autocomplete="off" aria-label="التركيز"><button type="button" data-d="5" aria-label="أكتر">+</button></div></div>
+  <div class="field"><span>الراحة القصيرة</span><div class="stepper" data-step="short"><button type="button" data-d="-1" aria-label="أقل">−</button><input type="text" inputmode="numeric" enterkeyhint="done" maxlength="6" autocomplete="off" aria-label="الراحة القصيرة"><button type="button" data-d="1" aria-label="أكتر">+</button></div></div>
+  <div class="field"><span>الراحة الطويلة</span><div class="stepper" data-step="long"><button type="button" data-d="-5" aria-label="أقل">−</button><input type="text" inputmode="numeric" enterkeyhint="done" maxlength="6" autocomplete="off" aria-label="الراحة الطويلة"><button type="button" data-d="5" aria-label="أكتر">+</button></div></div>
+  <div class="field"><span>راحة طويلة بعد كام جلسة</span><div class="stepper" data-step="every"><button type="button" data-d="-1" aria-label="أقل">−</button><input type="text" inputmode="numeric" enterkeyhint="done" maxlength="6" autocomplete="off" aria-label="راحة طويلة بعد كام جلسة"><button type="button" data-d="1" aria-label="أكتر">+</button></div></div>
+
+  <h3>وأنت شغّال</h3>
+  <label class="field web-only"><span>املى الشاشة لما أبدأ</span><input type="checkbox" class="switch" id="setFullscreen" data-set="fullscreen"></label>
+  <label class="field"><span>اخفي الأزرار وأنا مركّز</span><input type="checkbox" class="switch" id="setHide" data-set="hideUI"></label>
+  <label class="field"><span>ابدأ الراحة لوحدها</span><input type="checkbox" class="switch" id="setAutoBreak" data-set="autoBreak"></label>
+  <label class="field"><span>ابدأ التركيز لوحده</span><input type="checkbox" class="switch" id="setAutoFocus" data-set="autoFocus"></label>
+  <label class="field"><span>حركة التلج والنار</span><input type="checkbox" class="switch" id="setMotion" data-set="motion"></label>
+
+  <h3>الصوت</h3>
+  <label class="field"><span>جرس نهاية الجلسة</span><input type="checkbox" class="switch" id="setChime" data-set="chime"></label>
+  <label class="field"><span>صوت الأجواء (نار أو ريح)</span><input type="checkbox" class="switch" id="setAmbient" data-set="ambient"></label>
+  <label class="field"><span>علو صوت الأجواء</span><input type="range" id="volume" min="0" max="100"></label>
+
+  <div class="keys-wrap">
+    <h3>اختصارات الكيبورد</h3>
+    <ul class="keys">
+      <li><kbd>Space</kbd>ابدأ أو وقّف</li>
+      <li><kbd>E</kbd>غيّر الوقت</li>
+      <li><kbd>R</kbd>إعادة</li>
+      <li><kbd>S</kbd>تخطّي</li>
+      <li><kbd>F</kbd>ملء الشاشة</li>
+      <li><kbd>M</kbd>صوت الأجواء</li>
+      <li><kbd>1 2 3</kbd>القوالب</li>
+    </ul>
+  </div>
+</aside>
+
+<div id="done" role="dialog" aria-labelledby="doneTitle">
+  <h2 id="doneTitle"></h2>
+  <p id="doneText"></p>
+  <div class="row">
+    <button type="button" class="go" id="doneGo"></button>
+    <button type="button" class="ghost" id="doneLater">بعدين</button>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+<div id="live" class="sr" aria-live="assertive"></div>
+
+<script src="scenes.js"></script>
+<script src="fx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
